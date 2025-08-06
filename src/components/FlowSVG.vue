@@ -1,6 +1,6 @@
 <script>
 export default {
-  name: 'Flow',
+  name: 'FlowSVG',
   props: {
     kernel: {
       type: Object,

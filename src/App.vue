@@ -1,13 +1,19 @@
 <script>
 import Flows from "./components/Flows.vue";
 import RoundedBlock from "./components/RoundedBlock.vue";
+import flows from "./components/Flows.vue";
+import FlowSVG from "./components/FlowSVG.vue";
 
 export default {
-  components: {Flows, RoundedBlock},
+  components: {FlowSVG, Flows, RoundedBlock},
   data() {
     return {
       inputText: 'Это текст по умолчанию',
-      containerSize: { width: 0, height: 0 }
+      containerSize: { width: 0, height: 0 },
+      cost: [160000, 10000, 6600],
+      flows: [160, 10, 6.6],
+      heights: [160, 10, 6.6],
+      shift: 12,
     }
   },
   computed: {
@@ -17,31 +23,54 @@ export default {
     }
   },
   methods: {
-    handleResize(sizeInfo) {
+    handleResize(sizeInfo, index) {
       console.log('Размер изменился:', sizeInfo);
       this.containerSize = sizeInfo.newSize;
 
-      // Можно добавить дополнительную логику при изменении размера
-      if (sizeInfo.delta.height > 0) {
-        console.log('Блок стал выше на', sizeInfo.delta.height, 'пикселей');
-      }
-    }
+      this.flows[index] = sizeInfo.newSize.height;
+      this.heights[index] = sizeInfo.newSize.height;
+      console.log(this.flows, this.heights);
+    },
   }
 }
 </script>
 
 <template>
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
+  <div class="d-flex flex-row gap-2">
+    <div class="d-flex flex-column" :style="{ gap: this.shift > 0 ? 2*this.shift + 'px' : '0px' }">
+      <RoundedBlock
+          v-for="(_, idx) in flows"
+          :key="idx"
+          side="left"
+          class="bg-dark text-light d-flex flex-column justify-content-center align-self-center"
+          style="padding: 4px;"
+          :style="{ 'min-height': flows[idx] + 'px', 'min-width': '100px' }"
+          @resize="(event) => handleResize(event, idx)"
+      >
+          <h6>{{ cost[idx] }}</h6>
+<!--          <p>зарплата</p>-->
+      </RoundedBlock>
+    </div>
+    <Flows :values="flows" :shift="shift"/>
+    <div
+        class="d-flex flex-column"
+        :style="{
+            gap: this.shift > 0 ? 2*this.shift + 'px' : '0px',
+            'margin-top': this.shift > 0 ? 2*this.shift + 'px' : '0px'
+          }"
+    >
+      <RoundedBlock
+          class="bg-dark text-light d-flex flex-column justify-content-center align-self-center"
+          style="padding: 4px;"
+          side="right"
+          :style="{ 'min-height': flows.reduce((a, b) => a+b, 0) + 'px', 'min-width': '100px' }"
+      >
+        <div style="padding: 2px;">
+          <p>{{ cost.reduce((a, b) => a+b, 0) }}</p>
+        </div>
+      </RoundedBlock>
+    </div>
   </div>
-<!--  <HelloWorld msg="Vite + Vue" />-->
-  <Flows />
-
   <input
       id="textInput"
       v-model="inputText"
@@ -49,37 +78,7 @@ export default {
       placeholder="Напишите что-нибудь..."
       style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; width: 300px;"
   />
-  <RoundedBlock
-      side="right"
-      class="bg-warning border border-dark text-dark"
-      @resize="handleResize"
-  >
-    <div style="padding: 20px;">
-      <h4>H4</h4>
-      <p>Cn</p>
-      <p>{{ displayText }}</p>
-      <small style="color: #666;">
-        Символов: {{ inputText.length }}
-      </small>
-    </div>
-  </RoundedBlock>
-  <div style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
-    <strong>Размер блока:</strong>
-    {{ containerSize.width }}px × {{ containerSize.height }}px
-  </div>
 </template>
 
 <style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
-}
 </style>

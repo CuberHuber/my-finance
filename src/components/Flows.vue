@@ -23,12 +23,12 @@
 </template>
 
 <script>
-import FlowSvg from "./FlowSVG.vue";
+import FlowSVG from "./FlowSVG.vue";
 import {FlowKernel} from "../models/flow.js";
 
 export default {
   name: 'Flows',
-  components: {Flow: FlowSvg},
+  components: {Flow: FlowSVG},
   props: {
     values: {
       type: Array,
